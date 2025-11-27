@@ -17,6 +17,30 @@ export default function UserFormScreen() {
     const [isLoading, setIsLoading] = useState(false);
     const [isFetching, setIsFetching] = useState(isEditing);
 
+    // LÓGICA SOLICITADA PARA EL TELÉFONO
+    const handlePhoneChange = (text: string) => {
+        // 1. Si está completamente vacío, lo permitimos
+        if (text === '') {
+            setPhone('');
+            return;
+        }
+
+        // 2. Si comienza a escribir, aseguramos que empiece con '+'
+        if (!text.startsWith('+')) {
+            text = '+' + text.replace(/\+/g, '');
+        }
+
+        // 3. Validación estricta: Solo permite números después del '+'
+        const isValid = /^\+[0-9]*$/.test(text);
+
+        if (!isValid) {
+            Alert.alert("Error de formato", "El campo teléfono solo admite números después del símbolo '+'");
+            return;
+        }
+
+        setPhone(text);
+    };
+
     // Cargar datos si es edición
     useEffect(() => {
         if (isEditing) {
@@ -58,8 +82,8 @@ export default function UserFormScreen() {
             const body: any = {
                 name,
                 email,
-                phoneNumber: phone.trim() || null, // Enviar null si está vacío
-                address: address.trim() || null,   // Enviar null si está vacío
+                phoneNumber: phone.trim() ? phone.trim() : null, // Si está vacío o solo espacios, enviar null
+                address: address.trim() || null,
             };
 
             if (!isEditing) {
@@ -73,6 +97,7 @@ export default function UserFormScreen() {
             });
 
             const data = await response.json();
+            console.log(response)
 
             if (response.ok) {
                 Alert.alert(
@@ -82,6 +107,7 @@ export default function UserFormScreen() {
                 );
             } else {
                 // Aquí mostramos el mensaje bonito del backend (409 Conflict, etc)
+                console.log(data);
                 Alert.alert('Atención', data.message || 'Ocurrió un error al guardar');
             }
         } catch (error) {
@@ -158,7 +184,7 @@ export default function UserFormScreen() {
                             <TextInput
                                 style={styles.input}
                                 value={phone}
-                                onChangeText={setPhone}
+                                onChangeText={handlePhoneChange}
                                 placeholder="Ej. +593 99 123 4567"
                                 placeholderTextColor="#D1D5DB"
                                 keyboardType="phone-pad"
@@ -175,7 +201,7 @@ export default function UserFormScreen() {
                                 style={styles.input}
                                 value={address}
                                 onChangeText={setAddress}
-                                placeholder="Ej. Av. Amazonas y Naciones Unidas"
+                                placeholder="Ej. Av. Amazonas Y ..."
                                 placeholderTextColor="#D1D5DB"
                                 numberOfLines={1}
                                 multiline={false}
