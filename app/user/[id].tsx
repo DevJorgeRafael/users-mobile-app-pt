@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, StyleSheet, ActivityIndicator, Alert, ScrollView } from 'react-native';
 import { useLocalSearchParams, Stack } from 'expo-router';
 import { API_URL } from '../../src/services/api';
-import { Ionicons } from '@expo/vector-icons'; // <--- Importamos los íconos
+import { Ionicons } from '@expo/vector-icons';
 import { User } from '../../src/types/user.type';
 
 export default function UserDetailScreen() {
@@ -31,59 +31,119 @@ export default function UserDetailScreen() {
         if (id) fetchOne();
     }, [id]);
 
-    if (loading) return <View style={styles.center}><ActivityIndicator size="large" color="#f4511e" /></View>;
+    if (loading) return <View style={styles.center}><ActivityIndicator size="large" color="#3B82F6" /></View>;
     if (!user) return <View style={styles.center}><Text>Usuario no encontrado</Text></View>;
 
-    // AQUI ESTÁ EL RETURN QUE ME PEDISTE:
-    return (
-        <View style={styles.container}>
-            {/* Título dinámico en la barra superior */}
-            <Stack.Screen options={{ title: user.name }} />
+    const statusColor = user.isActive ? '#10B981' : '#EF4444';
+    const statusIcon = user.isActive ? 'checkmark-circle' : 'ban';
 
+    return (
+        <ScrollView style={styles.container}>
+            <Stack.Screen options={{ title: 'Detalle de Usuario' }} />
+
+            {/* HEADER CARD */}
             <View style={styles.card}>
                 <View style={styles.header}>
-                    {/* AVATAR: Aquí cambiamos el texto por el ÍCONO */}
-                    <View style={[styles.avatar, { backgroundColor: user.isActive ? '#4caf50' : '#f44336' }]}>
-                        <Ionicons name="person" size={30} color="white" />
+                    <View style={[styles.avatar, { backgroundColor: user.isActive ? '#D1FAE5' : '#FEE2E2' }]}>
+                        <Ionicons name="person" size={40} color={statusColor} />
                     </View>
-
-                    <View>
+                    <View style={styles.headerText}>
                         <Text style={styles.name}>{user.name}</Text>
-                        <Text style={styles.status}>{user.isActive ? 'Activo' : 'Inactivo'}</Text>
+                        <View style={styles.badgeContainer}>
+                            <Ionicons name={statusIcon} size={16} color={statusColor} />
+                            <Text style={[styles.status, { color: statusColor }]}>
+                                {user.isActive ? 'ACTIVO' : 'INACTIVO'}
+                            </Text>
+                        </View>
                     </View>
-                </View>
-
-                <View style={styles.divider} />
-
-                <View style={styles.infoRow}>
-                    <Text style={styles.label}>Email:</Text>
-                    <Text style={styles.value}>{user.email}</Text>
-                </View>
-
-                <View style={styles.infoRow}>
-                    <Text style={styles.label}>ID:</Text>
-                    <Text style={styles.value}>{user.id}</Text>
-                </View>
-
-                <View style={styles.infoRow}>
-                    <Text style={styles.label}>Creado:</Text>
-                    <Text style={styles.value}>{new Date(user.createdAt).toLocaleString()}</Text>
                 </View>
             </View>
-        </View>
+
+            {/* INFO CARD */}
+            <View style={styles.card}>
+                <Text style={styles.sectionTitle}>Información de Contacto</Text>
+
+                <InfoItem icon="mail-outline" label="Email" value={user.email} />
+
+                {user.phoneNumber && (
+                    <InfoItem icon="call-outline" label="Teléfono" value={user.phoneNumber} />
+                )}
+
+                {user.address && (
+                    <InfoItem icon="location-outline" label="Dirección" value={user.address} />
+                )}
+            </View>
+
+            {/* METADATA CARD */}
+            <View style={styles.card}>
+                <Text style={styles.sectionTitle}>Auditoría</Text>
+
+                <InfoItem icon="key-outline" label="ID" value={user.id} isCode />
+                <InfoItem icon="shield-checkmark-outline" label="Rol" value={user.roles || 'USER'} />
+
+                <InfoItem
+                    icon="calendar-outline"
+                    label="Creado"
+                    value={new Date(user.createdAt).toLocaleString()}
+                />
+
+                <InfoItem
+                    icon="time-outline"
+                    label="Última Actualización"
+                    value={new Date(user.updatedAt).toLocaleString()}
+                />
+            </View>
+        </ScrollView>
     );
 }
 
+// Componente Helper para filas limpias
+const InfoItem = ({ icon, label, value, isCode = false }: any) => (
+    <View style={styles.infoRow}>
+        <View style={styles.iconContainer}>
+            <Ionicons name={icon} size={20} color="#6B7280" />
+        </View>
+        <View style={styles.infoContent}>
+            <Text style={styles.label}>{label}</Text>
+            <Text style={[styles.value, isCode && styles.codeValue]}>{value}</Text>
+        </View>
+    </View>
+);
+
 const styles = StyleSheet.create({
-    container: { flex: 1, padding: 20, backgroundColor: '#f4f4f4' },
+    container: { flex: 1, backgroundColor: '#F3F4F6', padding: 16 },
     center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-    card: { backgroundColor: 'white', borderRadius: 12, padding: 20, elevation: 3 },
-    header: { flexDirection: 'row', alignItems: 'center', marginBottom: 20 },
-    avatar: { width: 60, height: 60, borderRadius: 30, justifyContent: 'center', alignItems: 'center', marginRight: 15 },
-    name: { fontSize: 22, fontWeight: 'bold', color: '#333' },
-    status: { color: '#666' },
-    divider: { height: 1, backgroundColor: '#eee', marginBottom: 20 },
-    infoRow: { marginBottom: 15 },
-    label: { fontSize: 14, color: '#999', marginBottom: 4 },
-    value: { fontSize: 16, color: '#333' },
+
+    card: {
+        backgroundColor: 'white',
+        borderRadius: 16,
+        padding: 20,
+        marginBottom: 16,
+        shadowColor: "#000",
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.05,
+        shadowRadius: 4,
+        elevation: 2,
+    },
+    header: { flexDirection: 'row', alignItems: 'center' },
+    avatar: {
+        width: 70, height: 70, borderRadius: 35,
+        justifyContent: 'center', alignItems: 'center', marginRight: 16
+    },
+    headerText: { flex: 1 },
+    name: { fontSize: 22, fontWeight: 'bold', color: '#111827', marginBottom: 4 },
+    badgeContainer: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    status: { fontSize: 14, fontWeight: '700', letterSpacing: 0.5 },
+
+    sectionTitle: {
+        fontSize: 16, fontWeight: '600', color: '#374151', marginBottom: 16,
+        borderBottomWidth: 1, borderBottomColor: '#F3F4F6', paddingBottom: 8
+    },
+
+    infoRow: { flexDirection: 'row', marginBottom: 16 },
+    iconContainer: { width: 30, paddingTop: 2 },
+    infoContent: { flex: 1 },
+    label: { fontSize: 13, color: '#9CA3AF', marginBottom: 2 },
+    value: { fontSize: 16, color: '#1F2937' },
+    codeValue: { fontFamily: 'monospace', fontSize: 13, color: '#6B7280' },
 });
