@@ -3,6 +3,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { API_URL } from '../src/services/api';
+import { colors, spacing, shadows, borderRadius, typography } from '../src/theme/colors';
 
 export default function UserFormScreen() {
     const router = useRouter();
@@ -80,12 +81,12 @@ export default function UserFormScreen() {
             const body: any = {
                 name,
                 email,
-                phoneNumber: phone.trim() ? phone.trim() : null, // Si está vacío o solo espacios, enviar null
+                phoneNumber: phone.trim() ? phone.trim() : null,
                 address: address.trim() || null,
             };
 
             if (!isEditing) {
-                body.isActive = true; // Solo al crear asignamos activo por defecto
+                body.isActive = true;
             }
 
             const response = await fetch(url, {
@@ -95,7 +96,6 @@ export default function UserFormScreen() {
             });
 
             const data = await response.json();
-            console.log(response)
 
             if (response.ok) {
                 Alert.alert(
@@ -114,7 +114,11 @@ export default function UserFormScreen() {
     };
 
     if (isFetching) {
-        return <View style={styles.center}><ActivityIndicator size="large" color="#2563EB" /></View>;
+        return (
+            <View style={styles.center}>
+                <ActivityIndicator size="large" color={colors.primary} />
+            </View>
+        );
     }
 
     return (
@@ -127,7 +131,11 @@ export default function UserFormScreen() {
 
                 <View style={styles.header}>
                     <View style={styles.iconCircle}>
-                        <Ionicons name={isEditing ? "create" : "person-add"} size={32} color="#2563EB" />
+                        <Ionicons
+                            name={isEditing ? "create" : "person-add"}
+                            size={32}
+                            color={colors.primary}
+                        />
                     </View>
                     <Text style={styles.headerTitle}>
                         {isEditing ? 'Actualizar Información' : 'Registrar Usuario'}
@@ -141,33 +149,37 @@ export default function UserFormScreen() {
 
                     {/* NOMBRE */}
                     <View style={styles.inputGroup}>
-                        <Text style={styles.label}>Nombre Completo <Text style={styles.required}>*</Text></Text>
+                        <Text style={styles.label}>
+                            Nombre Completo <Text style={styles.required}>*</Text>
+                        </Text>
                         <View style={styles.inputContainer}>
-                            <Ionicons name="person-outline" size={20} color="#9CA3AF" style={styles.icon} />
+                            <Ionicons name="person-outline" size={20} color={colors.icon} style={styles.icon} />
                             <TextInput
                                 style={styles.input}
                                 value={name}
                                 onChangeText={setName}
                                 placeholder="Ej. María Perez"
-                                placeholderTextColor="#D1D5DB"
+                                placeholderTextColor={colors.textPlaceholder}
                             />
                         </View>
                     </View>
 
                     {/* EMAIL */}
                     <View style={styles.inputGroup}>
-                        <Text style={styles.label}>Correo Electrónico <Text style={styles.required}>*</Text></Text>
+                        <Text style={styles.label}>
+                            Correo Electrónico <Text style={styles.required}>*</Text>
+                        </Text>
                         <View style={styles.inputContainer}>
-                            <Ionicons name="mail-outline" size={20} color="#9CA3AF" style={styles.icon} />
+                            <Ionicons name="mail-outline" size={20} color={colors.icon} style={styles.icon} />
                             <TextInput
-                                style={[styles.input, isEditing && styles.disabledInput]}
+                                style={styles.input}
                                 value={email}
                                 onChangeText={setEmail}
                                 placeholder="Ej. maria@empresa.com"
-                                placeholderTextColor="#D1D5DB"
+                                placeholderTextColor={colors.textPlaceholder}
                                 keyboardType="email-address"
                                 autoCapitalize="none"
-                                editable={true} // Permitimos editar email, el backend validará si ya existe otro
+                                editable={true}
                             />
                         </View>
                     </View>
@@ -176,13 +188,13 @@ export default function UserFormScreen() {
                     <View style={styles.inputGroup}>
                         <Text style={styles.label}>Teléfono (Opcional)</Text>
                         <View style={styles.inputContainer}>
-                            <Ionicons name="call-outline" size={20} color="#9CA3AF" style={styles.icon} />
+                            <Ionicons name="call-outline" size={20} color={colors.icon} style={styles.icon} />
                             <TextInput
                                 style={styles.input}
                                 value={phone}
                                 onChangeText={handlePhoneChange}
                                 placeholder="Ej. +593 99 123 4567"
-                                placeholderTextColor="#D1D5DB"
+                                placeholderTextColor={colors.textPlaceholder}
                                 keyboardType="phone-pad"
                             />
                         </View>
@@ -192,13 +204,13 @@ export default function UserFormScreen() {
                     <View style={styles.inputGroup}>
                         <Text style={styles.label}>Dirección (Opcional)</Text>
                         <View style={styles.inputContainer}>
-                            <Ionicons name="location-outline" size={20} color="#9CA3AF" style={styles.icon} />
+                            <Ionicons name="location-outline" size={20} color={colors.icon} style={styles.icon} />
                             <TextInput
                                 style={styles.input}
                                 value={address}
                                 onChangeText={setAddress}
                                 placeholder="Ej. Av. Amazonas Y ..."
-                                placeholderTextColor="#D1D5DB"
+                                placeholderTextColor={colors.textPlaceholder}
                                 numberOfLines={1}
                                 multiline={false}
                             />
@@ -212,7 +224,7 @@ export default function UserFormScreen() {
                         disabled={isLoading}
                     >
                         {isLoading ? (
-                            <ActivityIndicator color="#fff" />
+                            <ActivityIndicator color={colors.surface} />
                         ) : (
                             <Text style={styles.btnText}>
                                 {isEditing ? 'GUARDAR CAMBIOS' : 'CREAR USUARIO'}
@@ -226,61 +238,95 @@ export default function UserFormScreen() {
 }
 
 const styles = StyleSheet.create({
-    scrollContainer: { flexGrow: 1, padding: 20, backgroundColor: '#F3F4F6' },
-    center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-
-    header: { alignItems: 'center', marginBottom: 24 },
-    iconCircle: {
-        width: 60, height: 60, borderRadius: 30, backgroundColor: '#DBEAFE',
-        justifyContent: 'center', alignItems: 'center', marginBottom: 12
+    scrollContainer: {
+        flexGrow: 1,
+        padding: spacing.xl,
+        backgroundColor: colors.background
     },
-    headerTitle: { fontSize: 20, fontWeight: '800', color: '#1F2937', marginBottom: 4 },
-    headerSubtitle: { fontSize: 14, color: '#6B7280', textAlign: 'center', paddingHorizontal: 20 },
+    center: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center'
+    },
+
+    header: {
+        alignItems: 'center',
+        marginBottom: spacing.xxl
+    },
+    iconCircle: {
+        width: 60,
+        height: 60,
+        borderRadius: 30,
+        backgroundColor: colors.primaryBg,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: spacing.md
+    },
+    headerTitle: {
+        ...typography.subtitle,
+        color: colors.textSecondary,
+        marginBottom: 4
+    },
+    headerSubtitle: {
+        ...typography.caption,
+        fontSize: 14,
+        color: colors.textMuted,
+        textAlign: 'center',
+        paddingHorizontal: spacing.xl
+    },
 
     formCard: {
-        backgroundColor: 'white',
-        padding: 24,
-        borderRadius: 24,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.05,
-        shadowRadius: 12,
-        elevation: 4,
+        backgroundColor: colors.surface,
+        padding: spacing.xxl,
+        borderRadius: borderRadius.xxl,
+        ...shadows.card,
     },
-    inputGroup: { marginBottom: 16 },
-    label: { fontSize: 13, fontWeight: '600', marginBottom: 8, color: '#374151', marginLeft: 4 },
-    required: { color: '#EF4444' },
+    inputGroup: {
+        marginBottom: spacing.lg
+    },
+    label: {
+        ...typography.caption,
+        fontWeight: '600',
+        marginBottom: spacing.sm,
+        color: colors.textSecondary,
+        marginLeft: 4
+    },
+    required: {
+        color: colors.error
+    },
 
     inputContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         backgroundColor: '#F9FAFB',
-        borderRadius: 12,
-        paddingHorizontal: 12,
+        borderRadius: borderRadius.md,
+        paddingHorizontal: spacing.md,
         borderWidth: 1,
-        borderColor: '#E5E7EB',
+        borderColor: colors.border,
         height: 50
     },
-    icon: { marginRight: 10 },
+    icon: {
+        marginRight: spacing.sm
+    },
     input: {
         flex: 1,
-        fontSize: 15,
-        color: '#1F2937',
+        ...typography.body,
+        color: colors.textSecondary,
         height: '100%'
     },
-    disabledInput: { color: '#6B7280', backgroundColor: '#F3F4F6' }, // Opcional si quisieras deshabilitar
 
     btn: {
-        backgroundColor: '#2563EB',
-        paddingVertical: 16,
-        borderRadius: 14,
+        backgroundColor: colors.primary,
+        paddingVertical: spacing.lg,
+        borderRadius: borderRadius.lg,
         alignItems: 'center',
-        marginTop: 12,
-        shadowColor: '#2563EB',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.2,
-        shadowRadius: 8,
-        elevation: 3,
+        marginTop: spacing.md,
+        ...shadows.button,
     },
-    btnText: { color: 'white', fontWeight: '700', fontSize: 15, letterSpacing: 0.5 },
+    btnText: {
+        color: colors.surface,
+        fontWeight: '700',
+        fontSize: 15,
+        letterSpacing: 0.5
+    },
 });

@@ -4,6 +4,7 @@ import { useLocalSearchParams, Stack } from 'expo-router';
 import { API_URL } from '../../src/services/api';
 import { Ionicons } from '@expo/vector-icons';
 import { User } from '../../src/types/user.type';
+import { colors, spacing, shadows, borderRadius, typography } from '../../src/theme/colors';
 
 export default function UserDetailScreen() {
     const { id } = useLocalSearchParams();
@@ -31,10 +32,24 @@ export default function UserDetailScreen() {
         if (id) fetchOne();
     }, [id]);
 
-    if (loading) return <View style={styles.center}><ActivityIndicator size="large" color="#3B82F6" /></View>;
-    if (!user) return <View style={styles.center}><Text>Usuario no encontrado</Text></View>;
+    if (loading) {
+        return (
+            <View style={styles.center}>
+                <ActivityIndicator size="large" color={colors.primary} />
+            </View>
+        );
+    }
 
-    const statusColor = user.isActive ? '#10B981' : '#EF4444';
+    if (!user) {
+        return (
+            <View style={styles.center}>
+                <Text style={styles.errorText}>Usuario no encontrado</Text>
+            </View>
+        );
+    }
+
+    const statusColor = user.isActive ? colors.success : colors.error;
+    const statusBg = user.isActive ? colors.successLight : colors.errorLight;
     const statusIcon = user.isActive ? 'checkmark-circle' : 'ban';
 
     return (
@@ -44,7 +59,7 @@ export default function UserDetailScreen() {
             {/* HEADER CARD */}
             <View style={styles.card}>
                 <View style={styles.header}>
-                    <View style={[styles.avatar, { backgroundColor: user.isActive ? '#D1FAE5' : '#FEE2E2' }]}>
+                    <View style={[styles.avatar, { backgroundColor: statusBg }]}>
                         <Ionicons name="person" size={40} color={statusColor} />
                     </View>
                     <View style={styles.headerText}>
@@ -97,11 +112,11 @@ export default function UserDetailScreen() {
     );
 }
 
-// Componente Helper para filas limpias
+// Componente Helper
 const InfoItem = ({ icon, label, value, isCode = false }: any) => (
     <View style={styles.infoRow}>
         <View style={styles.iconContainer}>
-            <Ionicons name={icon} size={20} color="#6B7280" />
+            <Ionicons name={icon} size={20} color={colors.textMuted} />
         </View>
         <View style={styles.infoContent}>
             <Text style={styles.label}>{label}</Text>
@@ -111,39 +126,94 @@ const InfoItem = ({ icon, label, value, isCode = false }: any) => (
 );
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#F3F4F6', padding: 16 },
-    center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+    container: {
+        flex: 1,
+        backgroundColor: colors.background,
+        padding: spacing.lg
+    },
+    center: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: colors.background
+    },
+    errorText: {
+        color: colors.textMuted,
+        fontSize: 16
+    },
 
     card: {
-        backgroundColor: 'white',
-        borderRadius: 16,
-        padding: 20,
-        marginBottom: 16,
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 4,
-        elevation: 2,
+        backgroundColor: colors.surface,
+        borderRadius: borderRadius.xl,
+        padding: spacing.xl,
+        marginBottom: spacing.lg,
+        ...shadows.card,
     },
-    header: { flexDirection: 'row', alignItems: 'center' },
+    header: {
+        flexDirection: 'row',
+        alignItems: 'center'
+    },
     avatar: {
-        width: 70, height: 70, borderRadius: 35,
-        justifyContent: 'center', alignItems: 'center', marginRight: 16
+        width: 70,
+        height: 70,
+        borderRadius: 35,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginRight: spacing.lg
     },
-    headerText: { flex: 1 },
-    name: { fontSize: 22, fontWeight: 'bold', color: '#111827', marginBottom: 4 },
-    badgeContainer: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-    status: { fontSize: 14, fontWeight: '700', letterSpacing: 0.5 },
+    headerText: {
+        flex: 1
+    },
+    name: {
+        ...typography.title,
+        color: colors.textPrimary,
+        marginBottom: 4
+    },
+    badgeContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.xs
+    },
+    status: {
+        fontSize: 14,
+        fontWeight: '700',
+        letterSpacing: 0.5
+    },
 
     sectionTitle: {
-        fontSize: 16, fontWeight: '600', color: '#374151', marginBottom: 16,
-        borderBottomWidth: 1, borderBottomColor: '#F3F4F6', paddingBottom: 8
+        ...typography.bodyBold,
+        fontSize: 16,
+        color: colors.textSecondary,
+        marginBottom: spacing.lg,
+        borderBottomWidth: 1,
+        borderBottomColor: colors.borderLight,
+        paddingBottom: spacing.sm
     },
 
-    infoRow: { flexDirection: 'row', marginBottom: 16 },
-    iconContainer: { width: 30, paddingTop: 2 },
-    infoContent: { flex: 1 },
-    label: { fontSize: 13, color: '#9CA3AF', marginBottom: 2 },
-    value: { fontSize: 16, color: '#1F2937' },
-    codeValue: { fontFamily: 'monospace', fontSize: 13, color: '#6B7280' },
+    infoRow: {
+        flexDirection: 'row',
+        marginBottom: spacing.lg
+    },
+    iconContainer: {
+        width: 30,
+        paddingTop: 2
+    },
+    infoContent: {
+        flex: 1
+    },
+    label: {
+        ...typography.caption,
+        color: colors.textDisabled,
+        marginBottom: 2
+    },
+    value: {
+        ...typography.body,
+        fontSize: 16,
+        color: colors.textSecondary
+    },
+    codeValue: {
+        fontFamily: 'monospace',
+        fontSize: 13,
+        color: colors.textMuted
+    },
 });

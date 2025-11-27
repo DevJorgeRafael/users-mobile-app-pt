@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Switch, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Switch } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { User } from '../types/user.type';
+import { colors, spacing, shadows, borderRadius, typography } from '../theme/colors';
 
 interface UserCardProps {
     user: User;
@@ -12,9 +13,8 @@ interface UserCardProps {
 }
 
 export const UserCard = ({ user, onDelete, onEdit, onToggleStatus, onPressCard }: UserCardProps) => {
-    // Colores dinámicos según estado
-    const statusColor = user.isActive ? '#10B981' : '#EF4444'; // Verde Esmeralda vs Rojo
-    const bgStatusColor = user.isActive ? '#D1FAE5' : '#FEE2E2'; // Fondo suave
+    const statusColor = user.isActive ? colors.success : colors.error;
+    const bgStatusColor = user.isActive ? colors.successLight : colors.errorLight;
 
     return (
         <TouchableOpacity
@@ -22,7 +22,6 @@ export const UserCard = ({ user, onDelete, onEdit, onToggleStatus, onPressCard }
             activeOpacity={0.9}
             onPress={() => onPressCard(user.id)}
         >
-            {/* Barra lateral de estado (Indicador visual rápido) */}
             <View style={[styles.statusBar, { backgroundColor: statusColor }]} />
 
             <View style={styles.content}>
@@ -44,13 +43,13 @@ export const UserCard = ({ user, onDelete, onEdit, onToggleStatus, onPressCard }
                     {/* Switch de Estado */}
                     <View style={styles.switchContainer}>
                         <Switch
-                            trackColor={{ false: "#E5E7EB", true: "#A7F3D0" }}
-                            thumbColor={user.isActive ? "#10B981" : "#9CA3AF"}
+                            trackColor={{ false: colors.switchOff, true: colors.successBg }}
+                            thumbColor={user.isActive ? colors.success : colors.switchOffThumb}
                             onValueChange={() => onToggleStatus(user.id, user.isActive)}
                             value={user.isActive}
                             style={{ transform: [{ scaleX: 0.8 }, { scaleY: 0.8 }] }}
                         />
-                        <Text style={[styles.statusText, { color: user.isActive ? statusColor : '#9CA3AF' }]}>
+                        <Text style={[styles.statusText, { color: user.isActive ? statusColor : colors.textDisabled }]}>
                             {user.isActive ? 'Activo' : 'Inactivo'}
                         </Text>
                     </View>
@@ -58,40 +57,37 @@ export const UserCard = ({ user, onDelete, onEdit, onToggleStatus, onPressCard }
 
                 <View style={styles.separator} />
 
-                {/* --- DETALLES (Solo se muestran si existen) --- */}
+                {/* --- DETALLES --- */}
                 <View style={styles.detailsContainer}>
-                    {/* Teléfono */}
-                    {user.phoneNumber ? (
+                    {user.phoneNumber && (
                         <View style={styles.detailRow}>
-                            <Ionicons name="call-outline" size={16} color="#6B7280" style={styles.detailIcon} />
+                            <Ionicons name="call-outline" size={16} color={colors.textMuted} style={styles.detailIcon} />
                             <Text style={styles.detailText}>{user.phoneNumber}</Text>
                         </View>
-                    ) : null}
+                    )}
 
-                    {/* Dirección */}
-                    {user.address ? (
+                    {user.address && (
                         <View style={styles.detailRow}>
-                            <Ionicons name="location-outline" size={16} color="#6B7280" style={styles.detailIcon} />
+                            <Ionicons name="location-outline" size={16} color={colors.textMuted} style={styles.detailIcon} />
                             <Text style={styles.detailText} numberOfLines={1}>{user.address}</Text>
                         </View>
-                    ) : null}
+                    )}
 
-                    {/* Fecha siempre visible */}
                     <View style={styles.detailRow}>
-                        <Ionicons name="calendar-outline" size={16} color="#6B7280" style={styles.detailIcon} />
+                        <Ionicons name="calendar-outline" size={16} color={colors.textMuted} style={styles.detailIcon} />
                         <Text style={styles.detailText}>
                             Registrado el {new Date(user.createdAt).toLocaleDateString()}
                         </Text>
                     </View>
                 </View>
 
-                {/* --- ACCIONES (Botones Grandes) --- */}
+                {/* --- ACCIONES --- */}
                 <View style={styles.actionsRow}>
                     <TouchableOpacity
                         style={[styles.actionBtn, styles.editBtn]}
                         onPress={() => onEdit(user.id)}
                     >
-                        <Ionicons name="pencil" size={18} color="#fff" />
+                        <Ionicons name="pencil" size={18} color={colors.surface} />
                         <Text style={styles.btnText}>Editar</Text>
                     </TouchableOpacity>
 
@@ -99,8 +95,8 @@ export const UserCard = ({ user, onDelete, onEdit, onToggleStatus, onPressCard }
                         style={[styles.actionBtn, styles.deleteBtn]}
                         onPress={() => onDelete(user.id)}
                     >
-                        <Ionicons name="trash-bin" size={18} color="#EF4444" />
-                        <Text style={[styles.btnText, { color: '#EF4444' }]}>Borrar</Text>
+                        <Ionicons name="trash-bin" size={18} color={colors.error} />
+                        <Text style={[styles.btnText, { color: colors.error }]}>Borrar</Text>
                     </TouchableOpacity>
                 </View>
             </View>
@@ -111,19 +107,14 @@ export const UserCard = ({ user, onDelete, onEdit, onToggleStatus, onPressCard }
 const styles = StyleSheet.create({
     container: {
         flexDirection: 'row',
-        backgroundColor: 'white',
-        borderRadius: 16,
-        marginHorizontal: 16,
-        marginBottom: 16,
+        backgroundColor: colors.surface,
+        borderRadius: borderRadius.xl,
+        marginHorizontal: spacing.lg,
+        marginBottom: spacing.lg,
         overflow: 'hidden',
-        // Sombras ricas
-        shadowColor: "#000",
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.08,
-        shadowRadius: 8,
-        elevation: 4,
+        ...shadows.card,
         borderWidth: 1,
-        borderColor: '#F3F4F6'
+        borderColor: colors.borderLight
     },
     statusBar: {
         width: 6,
@@ -131,7 +122,7 @@ const styles = StyleSheet.create({
     },
     content: {
         flex: 1,
-        padding: 16,
+        padding: spacing.lg,
     },
     headerRow: {
         flexDirection: 'row',
@@ -141,15 +132,15 @@ const styles = StyleSheet.create({
     identityContainer: {
         flexDirection: 'row',
         flex: 1,
-        marginRight: 10,
+        marginRight: spacing.sm,
     },
     avatar: {
         width: 48,
         height: 48,
-        borderRadius: 14, 
+        borderRadius: 14,
         justifyContent: 'center',
         alignItems: 'center',
-        marginRight: 12,
+        marginRight: spacing.md,
     },
     initials: {
         fontSize: 20,
@@ -160,32 +151,30 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     name: {
-        fontSize: 17,
-        fontWeight: '700',
-        color: '#111827',
+        ...typography.heading,
+        color: colors.textPrimary,
         marginBottom: 2,
     },
     email: {
-        fontSize: 13,
-        color: '#6B7280',
+        ...typography.caption,
+        color: colors.textMuted,
     },
     switchContainer: {
         alignItems: 'flex-end',
     },
     statusText: {
-        fontSize: 10,
-        fontWeight: '600',
+        ...typography.small,
         marginTop: 4,
         textTransform: 'uppercase',
         letterSpacing: 0.5,
     },
     separator: {
         height: 1,
-        backgroundColor: '#F3F4F6',
-        marginVertical: 12,
+        backgroundColor: colors.borderLight,
+        marginVertical: spacing.md,
     },
     detailsContainer: {
-        marginBottom: 16,
+        marginBottom: spacing.lg,
         gap: 6,
     },
     detailRow: {
@@ -193,38 +182,38 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     detailIcon: {
-        marginRight: 8,
-        width: 20, 
+        marginRight: spacing.sm,
+        width: 20,
     },
     detailText: {
-        fontSize: 13,
-        color: '#4B5563',
+        ...typography.caption,
+        color: colors.textTertiary,
         flex: 1,
     },
     actionsRow: {
         flexDirection: 'row',
-        gap: 12,
+        gap: spacing.md,
     },
     actionBtn: {
         flex: 1,
         flexDirection: 'row',
         justifyContent: 'center',
         alignItems: 'center',
-        paddingVertical: 10,
-        borderRadius: 10,
+        paddingVertical: spacing.sm + 2,
+        borderRadius: borderRadius.sm,
     },
     editBtn: {
-        backgroundColor: '#3B82F6',
+        backgroundColor: colors.primaryLight,
     },
     deleteBtn: {
-        backgroundColor: '#FEF2F2', 
+        backgroundColor: colors.errorBg,
         borderWidth: 1,
-        borderColor: '#FEE2E2',
+        borderColor: colors.errorLight,
     },
     btnText: {
-        fontWeight: '600',
+        ...typography.bodyBold,
         fontSize: 14,
-        color: 'white',
+        color: colors.surface,
         marginLeft: 6,
     },
 });
