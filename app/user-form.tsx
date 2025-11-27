@@ -17,20 +17,19 @@ export default function UserFormScreen() {
     const [isLoading, setIsLoading] = useState(false);
     const [isFetching, setIsFetching] = useState(isEditing);
 
-    // LÓGICA SOLICITADA PARA EL TELÉFONO
     const handlePhoneChange = (text: string) => {
-        // 1. Si está completamente vacío, lo permitimos
+        // Si está completamente vacío, lo permitimos
         if (text === '') {
             setPhone('');
             return;
         }
 
-        // 2. Si comienza a escribir, aseguramos que empiece con '+'
+        // Si comienza a escribir, aseguramos que empiece con '+'
         if (!text.startsWith('+')) {
             text = '+' + text.replace(/\+/g, '');
         }
 
-        // 3. Validación estricta: Solo permite números después del '+'
+        // Validación estricta: Solo permite números después del '+'
         const isValid = /^\+[0-9]*$/.test(text);
 
         if (!isValid) {
@@ -78,7 +77,6 @@ export default function UserFormScreen() {
             const url = isEditing ? `${API_URL}/${id}` : API_URL;
             const method = isEditing ? 'PUT' : 'POST';
 
-            // Preparamos el body dinámicamente
             const body: any = {
                 name,
                 email,
@@ -106,8 +104,6 @@ export default function UserFormScreen() {
                     [{ text: "OK", onPress: () => router.back() }]
                 );
             } else {
-                // Aquí mostramos el mensaje bonito del backend (409 Conflict, etc)
-                console.log(data);
                 Alert.alert('Atención', data.message || 'Ocurrió un error al guardar');
             }
         } catch (error) {
